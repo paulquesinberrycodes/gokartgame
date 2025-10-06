@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Kart Racer</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #222;
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    overflow: hidden;
+  }
+  canvas {
+    background: #4CAF50;
+    display: block;
+    margin: 0 auto;
+    border: 3px solid #fff;
+  }
+  #score {
+    font-size: 24px;
+    margin: 10px;
+  }
+</style>
+</head>
+<body>
+<h1>Mini Kart Racer</h1>
+<div id="score">Tokens: 0</div>
+<canvas id="gameCanvas" width="600" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const kart = {
+  x: 50,
+  y: 180,
+  width: 40,
+  height: 20,
+  speed: 3
+};
+
+let tokens = [];
+let score = 0;
+let gameOver = false;
+
+// Generate tokens randomly
+function spawnToken() {
+  const y = Math.random() * (canvas.height - 20);
+  tokens.push({ x: canvas.width, y: y, size: 15 });
+}
+
+function update() {
+  if(gameOver) return;
+
+  // Move kart
+  if(keys['ArrowUp'] && kart.y > 0) kart.y -= kart.speed;
+  if(keys['ArrowDown'] && kart.y < canvas.height - kart.height) kart.y += kart.speed;
+
+  // Move tokens
+  for(let i = tokens.length - 1; i >= 0; i--) {
+    tokens[i].x -= 2;
+    // Collision
+    if(
+      kart.x < tokens[i].x + tokens[i].size &&
+      kart.x + kart.width > tokens[i].x &&
+      kart.y < tokens[i].y + tokens[i].size &&
+      kart.y + kart.height > tokens[i].y
+    ){
+      tokens.splice(i,1);
+      score++;
+      document.getElementById('score').innerText = 'Tokens: ' + score;
+    }
+    else if(tokens[i].x + tokens[i].size < 0) {
+      tokens.splice(i,1);
+    }
+  }
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Draw kart
+  ctx.fillStyle = 'red';
+  ctx.fillRect(kart.x, kart.y, kart.width, kart.height);
+
+  // Draw tokens
+  ctx.fillStyle = 'yellow';
+  tokens.forEach(t => ctx.fillRect(t.x, t.y, t.size, t.size));
+}
+
+let keys = {};
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+function gameLoop() {
+  update();
+  draw();
+  if(!gameOver) requestAnimationFrame(gameLoop);
+}
+
+// Spawn tokens every 2 seconds
+setInterval(spawnToken, 2000);
+
+gameLoop();
+</script>
+</body>
+</html>
